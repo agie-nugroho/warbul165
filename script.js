@@ -192,8 +192,37 @@ async function dbLoad(t) {
   return all;
 }
 
+/* Antrean sinkron: transaksi & pengeluaran yang belum terkirim ke cloud
+   (dicatat sebelum login/offline, atau gagal upload) tetap diingat,
+   supaya tidak tertimpa saat data cloud dimuat. */
+
+const antre = (() => {
+  const a = baca("warbul_antre", {});
+  return {
+    trx: Array.isArray(a.trx) ? a.trx : [],
+    keluar: Array.isArray(a.keluar) ? a.keluar : [],
+  };
+})();
+
+const simpanAntre = () => tulis("warbul_antre", antre);
+
+function tandaiAntre(t, ids, ada) {
+  if (!antre[t]) return;
+
+  antre[t] = ada
+    ? [...new Set(antre[t].concat(ids))]
+    : antre[t].filter((id) => !ids.includes(id));
+
+  simpanAntre();
+}
+
 const dbUpS = (t, rows) => {
-  if (window.cloudSiap) dbUp(t, rows);
+  const ids = rows.map((r) => r.id);
+
+  tandaiAntre(t, ids, true);
+
+  if (window.cloudSiap)
+    dbUp(t, rows).then((ok) => ok && tandaiAntre(t, ids, false));
 };
 
 /* ===== State ===== */
@@ -566,7 +595,10 @@ function diskonCart() {
 
   if (!v || !sub) return 0;
 
-  if (v.includes("%")) return Math.round((sub * Math.min(100, num(v))) / 100);
+  if (v.includes("%")) {
+    const p = parseFloat(v.replace(",", ".").replace(/[^\d.]/g, "")) || 0;
+    return Math.round((sub * Math.min(100, p)) / 100);
+  }
 
   return Math.min(sub, num(v));
 }
@@ -621,6 +653,12 @@ function renderCart() {
         )
         .join("")
     : `<div class="empty">${ICON.struk}<b>Belum ada pesanan</b>Pilih menu di sebelah untuk memulai.</div>`;
+
+  /* Keranjang kosong: uang diterima lama jangan terbawa ke pesanan berikutnya */
+  if (!cart.length && bayar && metode === "Tunai") {
+    bayar = 0;
+    $("#bayar").value = "";
+  }
 
   const n = jmlItem();
 
@@ -816,6 +854,9 @@ function bukaTahan(id) {
     return;
 
   cart = h.cart;
+  setMetode("Tunai");
+  bayar = 0;
+  $("#bayar").value = "";
   $("#catatan").value = h.catatan || "";
   $("#diskon").value = h.diskon || "";
   setTipe(h.tipe || "Makan di tempat");
@@ -1593,7 +1634,7 @@ function setTema(t) {
 
   const mc = document.querySelector('meta[name="theme-color"]');
 
-  if (mc) mc.content = t === "terang" ? "#33251c" : "#24180f";
+  if (mc) mc.content = t === "terang" ? "#121a2c" : "#0e1424";
 
   try {
     localStorage.setItem("warbul_tema", t);
@@ -1899,6 +1940,9 @@ $("#fileRestore").onchange = (e) => {
 
       renderMenu();
       renderKelola();
+      chipHari();
+
+      if (!$("#vRekap").hidden) renderRekap();
 
       toast("Data dipulihkan");
     } catch (x) {
@@ -1976,12 +2020,34 @@ async function mulaiCloud() {
       await dbUp("trx", trx);
       await dbUp("keluar", keluar);
 
+      antre.trx = [];
+      antre.keluar = [];
+      simpanAntre();
+
       toast("Data lama berhasil diunggah ke cloud");
     } else {
       if (m.length) menu = m;
 
-      trx = t;
-      keluar = k;
+      /* Gabungkan data lokal yang belum sempat terkirim ke cloud */
+      const gabung = (nama, lokal, cloud) => {
+        const di = new Set(cloud.map((x) => x.id));
+        const sisa = lokal.filter(
+          (x) => antre[nama].includes(x.id) && !di.has(x.id),
+        );
+
+        const ids = sisa.map((x) => x.id);
+
+        antre[nama] = ids;
+
+        if (sisa.length)
+          dbUp(nama, sisa).then((ok) => ok && tandaiAntre(nama, ids, false));
+
+        return cloud.concat(sisa);
+      };
+
+      trx = gabung("trx", trx, t);
+      keluar = gabung("keluar", keluar, k);
+      simpanAntre();
 
       tulis("warbul_menu", menu);
       tulis("warbul_trx", trx);
@@ -2090,7 +2156,8 @@ document.addEventListener("keydown", (e) => {
   } else if (
     e.key === "/" &&
     !/INPUT|SELECT|TEXTAREA/.test(aktif) &&
-    !$("#vKasir").hidden
+    !$("#vKasir").hidden &&
+    !document.querySelector(".modal.on")
   ) {
     e.preventDefault();
     $("#cari").focus();
@@ -2100,6 +2167,8 @@ document.addEventListener("keydown", (e) => {
     !document.querySelector(".modal.on") &&
     !$("#btnBayar").disabled
   ) {
-    $("#btnBayar").click();
+    /* QRIS: tampilkan kode dulu, konfirmasi lewat "Sudah dibayar" */
+    if (metode === "QRIS") bukaQris();
+    else $("#btnBayar").click();
   }
 });

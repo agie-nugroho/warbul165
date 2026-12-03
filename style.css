@@ -1,8 +1,8 @@
 /* =====================================================
-   WARBUL 165 — POS STYLESHEET (v4 · "Kopi Tubruk")
-   Dunia visual: warkop — coklat kopi tubruk, kuning gula aren,
-   kertas nota hangat. Rail coklat kopi, foto menu di atas
-   "piring" berbibir karamel, panel pesanan seperti nota.
+   WARBUL 165 — POS STYLESHEET (v5 · "Midnight & Champagne")
+   Dunia visual: navy malam yang dalam, aksen emas champagne,
+   permukaan abu dingin. Foto menu di atas "piring" putih
+   berbibir emas tipis, panel pesanan seperti nota.
    Rail | Katalog | Panel pesanan | Laporan | Print
 ===================================================== */
 
@@ -11,50 +11,50 @@
 :root {
   color-scheme: light;
 
-  /* permukaan: kertas nota hangat */
-  --bg: #f3efe8;
+  /* permukaan: porselen dingin */
+  --bg: #f3f4f7;
   --pn: #ffffff;
-  --pn2: #f7f3ec;
-  --pn3: #ece5d9;
+  --pn2: #f6f7f9;
+  --pn3: #e8ebf0;
   --in: #ffffff;
-  --tile: #fbf9f5; /* piring */
+  --tile: #fbfbfc; /* piring */
 
-  /* teks: coklat kopi */
-  --tx: #221810;
-  --tx2: #4a3a2c;
-  --mt: #6f6052;
+  /* teks: tinta navy */
+  --tx: #12161f;
+  --tx2: #3a4152;
+  --mt: #5f6676;
 
   /* garis */
-  --ln: #e5ddd1;
-  --ln2: #d3c7b6;
+  --ln: #e2e5eb;
+  --ln2: #cdd2db;
 
-  /* aksen teks (karamel tua) — kontras AA di atas putih */
-  --ac: #8a5a1e;
-  --ac2: #6e4614;
-  --ac-soft: #f7ead2;
-  --on: rgba(196, 138, 44, 0.2);
-  --rim: #c48a2c; /* bibir cangkir gula aren */
+  /* aksen teks (emas tua) — kontras AA di atas putih */
+  --ac: #8a6820;
+  --ac2: #6c5118;
+  --ac-soft: #f6f0e2;
+  --on: rgba(184, 149, 74, 0.2);
+  --rim: #b8954a; /* bibir emas champagne */
 
-  /* rail: kopi tubruk */
-  --rail-bg: #33251c;
-  --rail-tx: rgba(255, 244, 230, 0.7);
-  --rail-on: rgba(255, 244, 230, 0.13);
-  --rail-ln: rgba(255, 244, 230, 0.12);
+  /* rail: navy malam */
+  --rail-bg: #121a2c;
+  --rail-tx: rgba(232, 236, 245, 0.7);
+  --rail-on: rgba(214, 179, 106, 0.16);
+  --rail-ln: rgba(232, 236, 245, 0.1);
 
-  /* tombol utama: gula aren */
-  --pri: #e0a63a;
-  --pri-h: #d4972c;
-  --pri-tx: #2a1a06;
+  /* tombol utama: navy */
+  --pri: #121a2c;
+  --pri-h: #1f2a42;
+  --pri-tx: #ffffff;
 
   /* status */
-  --ok: #2b7a47;
+  --ok: #2a7a50;
   --er: #b3392a;
-  --dbg: #fbece9;
+  --dbg: #fbecea;
   --dtx: #9c2e20;
 
-  --sh: 0 1px 2px rgba(34, 24, 16, 0.05), 0 12px 28px -14px rgba(51, 37, 28, 0.25);
-  --sh-s: 0 1px 2px rgba(34, 24, 16, 0.1);
-  --sh-pop: 0 24px 60px -20px rgba(30, 18, 8, 0.38);
+  --sh: 0 1px 2px rgba(18, 26, 44, 0.05), 0 12px 28px -14px rgba(18, 26, 44, 0.22);
+  --sh-s: 0 1px 2px rgba(18, 26, 44, 0.1);
+  --sh-pop: 0 24px 60px -20px rgba(10, 14, 26, 0.4);
 
   /* bentuk & ritme */
   --r-s: 6px;
@@ -73,36 +73,36 @@
 [data-tema="gelap"] {
   color-scheme: dark;
 
-  --bg: #14100c;
-  --pn: #1c1611;
-  --pn2: #241d17;
-  --pn3: #2f261e;
-  --in: #17120e;
-  --tile: #efe9df;
+  --bg: #0a0d14;
+  --pn: #111621;
+  --pn2: #171d2a;
+  --pn3: #202837;
+  --in: #0d111a;
+  --tile: #eef0f3;
 
-  --tx: #f2ebe2;
-  --tx2: #cdbfb0;
-  --mt: #a09080;
+  --tx: #eef1f6;
+  --tx2: #c2c8d3;
+  --mt: #8e96a5;
 
-  --ln: #2c231b;
-  --ln2: #3d3127;
+  --ln: #1e2532;
+  --ln2: #2b3343;
 
-  --ac: #e8b252;
-  --ac2: #f2c878;
-  --ac-soft: #2d2213;
-  --on: rgba(232, 178, 82, 0.16);
-  --rim: #b88330;
+  --ac: #d6b36a;
+  --ac2: #e6c98a;
+  --ac-soft: #1d2130;
+  --on: rgba(214, 179, 106, 0.15);
+  --rim: #b8954a;
 
-  --rail-bg: #24180f;
-  --rail-tx: rgba(242, 235, 226, 0.66);
-  --rail-on: rgba(255, 244, 230, 0.1);
-  --rail-ln: rgba(255, 244, 230, 0.08);
+  --rail-bg: #0e1424;
+  --rail-tx: rgba(232, 236, 245, 0.64);
+  --rail-on: rgba(214, 179, 106, 0.14);
+  --rail-ln: rgba(232, 236, 245, 0.07);
 
-  --pri: #e8b252;
-  --pri-h: #f0c068;
-  --pri-tx: #1d1205;
+  --pri: #d6b36a;
+  --pri-h: #e2c27f;
+  --pri-tx: #14110a;
 
-  --ok: #6cc58f;
+  --ok: #6cc595;
   --er: #ee8576;
   --dbg: rgba(238, 133, 118, 0.12);
   --dtx: #f4a99e;
@@ -308,6 +308,14 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   background: var(--pri-h);
   border-color: var(--pri-h);
 }
+/* nonaktif: permukaan netral, bukan emas/navy pudar yang terlihat keruh */
+.pri:disabled,
+.pri:disabled:hover {
+  background: var(--pn3);
+  border-color: var(--ln2);
+  color: var(--mt);
+  opacity: 1;
+}
 
 .ghost {
   background: transparent;
@@ -388,7 +396,7 @@ main {
   overscroll-behavior: contain;
 }
 
-/* ================= RAIL (coklat kopi) ================= */
+/* ================= RAIL (navy malam) ================= */
 
 .rail {
   display: flex;
@@ -412,19 +420,19 @@ main {
   gap: 12px;
 }
 
-/* tanda merek: piring putih berbibir gula aren */
+/* tanda merek: piring putih berbibir emas */
 .mark {
   width: 42px;
   height: 42px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: #fbf9f5;
-  color: #33251c;
+  background: #fbfbfc;
+  color: #121a2c;
   box-shadow:
-    inset 0 0 0 3px #c48a2c,
-    inset 0 0 0 4px #fbf9f5,
-    inset 0 0 0 5px rgba(196, 138, 44, 0.3);
+    inset 0 0 0 3px #b8954a,
+    inset 0 0 0 4px #fbfbfc,
+    inset 0 0 0 5px rgba(184, 149, 74, 0.3);
   font: 700 18px/1 var(--font);
   letter-spacing: -0.03em;
   flex: none;
@@ -734,7 +742,7 @@ main {
   position: relative;
 }
 
-/* piring: putih dengan bibir karamel tipis */
+/* piring: putih dengan bibir emas tipis */
 .ph {
   width: 100%;
   aspect-ratio: 4 / 3;
@@ -1601,7 +1609,7 @@ td .nm {
 .modal {
   position: fixed;
   inset: 0;
-  background: rgba(24, 14, 6, 0.55);
+  background: rgba(8, 12, 22, 0.55);
   display: none;
   align-items: center;
   justify-content: center;
@@ -1768,7 +1776,7 @@ td .nm {
 #strukBtn {
   margin-top: 20px;
   padding-top: 16px;
-  border-top: 1px solid #e8e2d8;
+  border-top: 1px solid #e3e6eb;
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
@@ -1779,24 +1787,24 @@ td .nm {
   min-height: 44px;
   background: #fff;
   color: #151515;
-  border-color: #ddd4c6;
+  border-color: #d3d8e0;
 }
 #strukBtn button:hover {
-  background: #f5efe5;
+  background: #f1f3f6;
 }
 #strukBtn .pri {
-  background: #e0a63a;
-  border-color: #e0a63a;
-  color: #2a1a06;
+  background: #121a2c;
+  border-color: #121a2c;
+  color: #ffffff;
 }
 #strukBtn .pri:hover {
-  background: #d4972c;
+  background: #1f2a42;
 }
 #strukBtn .ghost {
   flex-basis: 100%;
   background: transparent;
   border-color: transparent;
-  color: #4a4f4c;
+  color: #3a4152;
 }
 
 /* ================= TOAST ================= */
@@ -2129,7 +2137,7 @@ td .nm {
     position: fixed;
     inset: 0;
     z-index: 39;
-    background: rgba(24, 14, 6, 0.5);
+    background: rgba(8, 12, 22, 0.5);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.25s ease;
@@ -2214,7 +2222,7 @@ td .nm {
     padding: 0 18px;
     min-height: 56px;
     border-radius: var(--r-l);
-    box-shadow: 0 16px 32px -10px rgba(40, 24, 8, 0.45);
+    box-shadow: 0 16px 32px -10px rgba(10, 16, 30, 0.45);
     font-variant-numeric: tabular-nums;
     transition:
       transform 0.3s var(--ease),

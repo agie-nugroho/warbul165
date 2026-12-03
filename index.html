@@ -6,11 +6,12 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#0e0f12" />
+    <meta name="theme-color" content="#0b0b0c" />
     <meta name="color-scheme" content="dark light" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Kasir WARBUL" />
+    <meta name="description" content="Aplikasi kasir WARBUL 165" />
     <script>
       /* Terapkan tema sebelum render supaya tidak berkedip */
       try {
@@ -25,283 +26,414 @@
       } catch (e) {}
     </script>
     <title>Kasir WARBUL 165</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif&display=swap"
+    />
     <link rel="stylesheet" href="style.css" />
   </head>
 
   <body>
-    <div
-      id="peringatan"
-      hidden
-      style="
-        background: #c0392b;
-        color: #fff;
-        padding: 10px 16px;
-        font-weight: 700;
-        text-align: center;
-      "
-    >
+    <div id="peringatan" hidden>
       Penyimpanan browser tidak aktif (mode privat?). Data TIDAK akan tersimpan.
       Buka lewat jendela biasa.
     </div>
 
-    <header>
-      <div class="brand">
-        <span class="mark" aria-hidden="true">W</span>
-        <h1>WARBUL 165</h1>
-      </div>
-
-      <!-- Tombol hamburger -->
-      <button
-        id="menuToggle"
-        type="button"
-        aria-label="Buka navigasi"
-        aria-expanded="false"
-        aria-controls="mainNav"
-      >
-        ☰
-      </button>
-
-      <!-- Navigasi utama -->
-      <nav id="mainNav">
-        <button data-t="kasir" class="on">Kasir</button>
-        <button data-t="rekap">Rekap</button>
-        <button data-t="menu">Menu</button>
-      </nav>
-
-      <div class="hr">
-        <div id="hariChip" class="chip" title="Penjualan hari ini"></div>
-        <span id="onl" class="onl" data-s="on"
-          ><i></i><em id="onlT">Online</em></span
-        >
-        <button id="tema" aria-label="Ganti tema"></button>
-      </div>
-    </header>
-
-    <main id="utama">
-      <!-- KASIR -->
-      <section id="vKasir" class="grid">
-        <div class="card">
-          <input
-            id="cari"
-            type="search"
-            placeholder="Cari menu…"
-            aria-label="Cari menu"
-          />
-
-          <div class="cats" id="cats">
-            <button data-k="top">★ Terlaris</button>
-            <button data-k="panas" class="on">Minuman Panas</button>
-            <button data-k="dingin">Minuman Dingin</button>
-            <button data-k="makanan">Makanan</button>
-          </div>
-
-          <div id="menuGrid"></div>
+    <div class="app">
+      <!-- ============ RAIL / HEADER ============ -->
+      <header class="rail">
+        <div class="brand">
+          <span class="mark" aria-hidden="true">W</span>
+          <span class="wordmark">
+            <b>WARBUL 165</b>
+            <small>Point of Sale</small>
+          </span>
         </div>
 
-        <div id="sheetBg"></div>
+        <button
+          id="menuToggle"
+          class="icon-btn"
+          type="button"
+          aria-label="Buka navigasi"
+          aria-expanded="false"
+          aria-controls="mainNav"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
 
-        <aside class="card" id="cart">
-          <button id="closeSheet">Tutup ▾</button>
-          <div class="ch">
-            <h2>Pesanan</h2>
-            <button id="lihatTahan" class="mini" type="button">
-              Ditahan <b id="nTahan">0</b>
-            </button>
+        <nav id="mainNav" aria-label="Navigasi utama">
+          <button data-t="kasir" class="on" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5.5 8h13l-1.1 12H6.6L5.5 8Z" />
+              <path d="M9 8V7a3 3 0 0 1 6 0v1" />
+            </svg>
+            <span>Kasir</span>
+          </button>
+          <button data-t="rekap" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 4v16h16" />
+              <path d="m8 14 3.5-3.5 3 3L20 8" />
+            </svg>
+            <span>Laporan</span>
+          </button>
+          <button data-t="menu" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
+              <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
+              <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
+              <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
+            </svg>
+            <span>Menu</span>
+          </button>
+        </nav>
+
+        <div class="hr">
+          <span id="onl" class="onl" data-s="on"
+            ><i></i><em id="onlT">Online</em></span
+          >
+          <button
+            id="tema"
+            class="icon-btn"
+            type="button"
+            aria-label="Ganti tema"
+          ></button>
+        </div>
+      </header>
+
+      <main id="utama">
+        <!-- ============ KASIR ============ -->
+        <section id="vKasir" class="kasir">
+          <div class="catalog">
+            <div class="cat-head">
+              <div class="topbar">
+                <div class="tb-title">
+                  <span class="eyebrow" id="jamSekarang"></span>
+                  <h1>Kasir</h1>
+                </div>
+
+                <label class="search">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="6.5" />
+                    <path d="m20 20-4.2-4.2" />
+                  </svg>
+                  <input
+                    id="cari"
+                    type="search"
+                    placeholder="Cari menu"
+                    aria-label="Cari menu"
+                    autocomplete="off"
+                  />
+                  <kbd>/</kbd>
+                </label>
+
+                <div id="hariChip" class="chip" title="Penjualan hari ini"></div>
+              </div>
+
+              <div class="cats" id="cats" role="tablist" aria-label="Kategori">
+                <button data-k="top" type="button">Terlaris</button>
+                <button data-k="panas" class="on" type="button">
+                  Minuman Panas
+                </button>
+                <button data-k="dingin" type="button">Minuman Dingin</button>
+                <button data-k="makanan" type="button">Makanan</button>
+              </div>
+            </div>
+
+            <div id="menuGrid"></div>
           </div>
 
-          <div class="seg" id="tipe">
-            <button data-p="Makan di tempat" class="on">Makan di tempat</button>
-            <button data-p="Bawa pulang">Bawa pulang</button>
-          </div>
+          <div id="sheetBg"></div>
 
-          <div id="lines"></div>
+          <!-- ============ PANEL PESANAN ============ -->
+          <aside id="cart" aria-label="Pesanan">
+            <div class="cart-head">
+              <div class="ch">
+                <div>
+                  <h2>Pesanan</h2>
+                  <small id="cartMeta" class="meta"></small>
+                </div>
+                <div class="ch-act">
+                  <button id="lihatTahan" class="mini" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="12" r="8.5" />
+                      <path d="M12 7.5V12l3 2" />
+                    </svg>
+                    Ditahan <b id="nTahan">0</b>
+                  </button>
+                  <button
+                    id="closeSheet"
+                    class="icon-btn"
+                    type="button"
+                    aria-label="Tutup pesanan"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6 6l12 12M18 6 6 18" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
 
-          <input
-            id="catatan"
-            placeholder="Catatan (nama pelanggan / no. meja)"
-          />
-          <input
-            id="diskon"
-            inputmode="text"
-            autocomplete="off"
-            placeholder="Diskon (contoh: 5000 atau 10%)"
-            aria-label="Diskon"
-          />
+              <div class="seg" id="tipe">
+                <button data-p="Makan di tempat" class="on" type="button">
+                  Makan di tempat
+                </button>
+                <button data-p="Bawa pulang" type="button">Bawa pulang</button>
+              </div>
+            </div>
 
-          <div class="sr"><span>Subtotal</span><span id="sub">Rp 0</span></div>
-          <div class="sr" id="rDis" hidden>
-            <span>Diskon</span><span id="dis" class="good">- Rp 0</span>
-          </div>
+            <div class="cart-body">
+              <div id="lines"></div>
 
-          <div class="total">
-            <span>Total</span>
-            <b id="total">Rp 0</b>
-          </div>
+              <div class="extra">
+                <input
+                  id="catatan"
+                  placeholder="Catatan · nama / no. meja"
+                  aria-label="Catatan pesanan"
+                />
+                <input
+                  id="diskon"
+                  inputmode="text"
+                  autocomplete="off"
+                  placeholder="Diskon · 5000 / 10%"
+                  aria-label="Diskon"
+                />
+              </div>
+            </div>
 
-          <div class="seg" id="metode">
-            <button data-m="Tunai" class="on">Tunai</button>
-            <button data-m="QRIS">QRIS</button>
-            <button data-m="Transfer">Transfer</button>
-          </div>
+            <div class="cart-foot">
+              <div class="sr"><span>Subtotal</span><span id="sub">Rp 0</span></div>
+              <div class="sr" id="rDis" hidden>
+                <span>Diskon</span><span id="dis" class="good">- Rp 0</span>
+              </div>
 
-          <label for="bayar" style="color: var(--mt); font-size: 13px">
-            Uang Diterima
-          </label>
+              <div class="total">
+                <span>Total</span>
+                <b id="total">Rp 0</b>
+              </div>
 
-          <input id="bayar" inputmode="numeric" placeholder="Rp 0" />
-          <div class="qk" id="qk"></div>
+              <div class="seg" id="metode">
+                <button data-m="Tunai" class="on" type="button">Tunai</button>
+                <button data-m="QRIS" type="button">QRIS</button>
+                <button data-m="Transfer" type="button">Transfer</button>
+              </div>
 
-          <div class="kb">
-            <span id="kLabel">Kembalian</span>
-            <b id="kembali">Rp 0</b>
-          </div>
+              <div class="pay-in">
+                <label for="bayar">Uang diterima</label>
+                <input id="bayar" inputmode="numeric" placeholder="Rp 0" />
+              </div>
+              <div class="qk" id="qk"></div>
 
-          <div class="row">
-            <button class="dng" id="kosong">Kosongkan</button>
-            <button id="tahan" type="button">Tahan</button>
-            <button class="pri" id="btnBayar" disabled>Bayar</button>
-          </div>
-        </aside>
-      </section>
+              <div class="kb">
+                <span id="kLabel">Kembalian</span>
+                <b id="kembali">Rp 0</b>
+              </div>
 
-      <!-- REKAP -->
-      <section id="vRekap" hidden>
-        <div class="card">
+              <div class="row actions">
+                <button
+                  class="icon-btn dng"
+                  id="kosong"
+                  type="button"
+                  aria-label="Kosongkan pesanan"
+                  title="Kosongkan"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4.5 7h15M10 11v5.5M14 11v5.5M6.5 7l.9 12.5h9.2L17.5 7M9.5 7V4.5h5V7" />
+                  </svg>
+                </button>
+                <button id="tahan" type="button" class="ghost">Tahan</button>
+                <button class="pri" id="btnBayar" type="button" disabled>
+                  Bayar
+                </button>
+              </div>
+            </div>
+          </aside>
+        </section>
+
+        <!-- ============ LAPORAN ============ -->
+        <section id="vRekap" class="page" hidden>
           <div id="judulCetak" class="onlyprint"></div>
 
-          <div class="bar">
-            <select id="periode" aria-label="Periode">
-              <option value="hari">Harian</option>
-              <option value="minggu">7 Hari Terakhir</option>
-              <option value="bulan">Bulanan</option>
-            </select>
+          <div class="page-head">
+            <div>
+              <span class="eyebrow">Ringkasan penjualan</span>
+              <h1>Laporan</h1>
+            </div>
 
-            <input type="date" id="tgl" aria-label="Tanggal" />
-            <button id="hariIni">Hari Ini</button>
-            <button id="kemarin">Kemarin</button>
-            <button id="csv" class="pri">Export CSV</button>
-            <button id="cetakRekap">Cetak Laporan</button>
+            <div class="bar">
+              <select id="periode" aria-label="Periode">
+                <option value="hari">Harian</option>
+                <option value="minggu">7 Hari Terakhir</option>
+                <option value="bulan">Bulanan</option>
+              </select>
+              <input type="date" id="tgl" aria-label="Tanggal" />
+              <div class="btn-group">
+                <button id="hariIni" type="button">Hari Ini</button>
+                <button id="kemarin" type="button">Kemarin</button>
+              </div>
+              <button id="cetakRekap" type="button" class="ghost">Cetak</button>
+              <button id="csv" class="pri" type="button">Export CSV</button>
+            </div>
           </div>
 
           <div class="stats" id="stats"></div>
 
-          <div class="bar" style="margin-top: 8px">
-            <h3>Tren Penjualan</h3>
-            <select
-              id="trenRange"
-              aria-label="Rentang tren"
-              style="margin-left: auto"
-            >
-              <option value="7">7 Hari</option>
-              <option value="30">30 Hari</option>
-              <option value="12m">12 Bulan</option>
-            </select>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Tren penjualan</h3>
+              <select id="trenRange" aria-label="Rentang tren">
+                <option value="7">7 Hari</option>
+                <option value="30">30 Hari</option>
+                <option value="12m">12 Bulan</option>
+              </select>
+            </div>
+            <div id="tren"></div>
           </div>
 
-          <div id="tren"></div>
+          <div class="split">
+            <div class="panel">
+              <div class="panel-head"><h3>Penjualan per jam</h3></div>
+              <div class="chart" id="chart"></div>
+            </div>
 
-          <h3 style="margin-top: 18px">Penjualan per Jam</h3>
-          <div class="chart" id="chart"></div>
-
-          <div class="bar" style="margin-top: 18px">
-            <h3>Pengeluaran</h3>
-            <button id="tambahKeluar" style="margin-left: auto">
-              + Catat Pengeluaran
-            </button>
+            <div class="panel">
+              <div class="panel-head"><h3>Menu terlaris</h3></div>
+              <div class="wrap" id="tbTop"></div>
+            </div>
           </div>
 
-          <div class="wrap" id="tbKeluar"></div>
-
-          <h3 style="margin-top: 18px">Daftar Transaksi</h3>
-          <div class="wrap" id="tbTrx"></div>
-
-          <h3 style="margin-top: 18px">Menu Terlaris</h3>
-          <div class="wrap" id="tbTop"></div>
-        </div>
-      </section>
-
-      <!-- KELOLA MENU -->
-      <section id="vMenu" hidden>
-        <div class="card">
-          <div class="bar">
-            <input
-              id="cariMenu"
-              type="search"
-              placeholder="Cari menu…"
-              aria-label="Cari menu"
-            />
-            <button class="pri" id="tambahMenu">+ Tambah Menu</button>
-            <button id="backup">Cadangkan Data</button>
-            <button id="restore">Pulihkan Data</button>
-
-            <input
-              type="file"
-              id="fileRestore"
-              accept=".json,application/json"
-              hidden
-            />
-
-            <small id="infoBackup" style="color: var(--mt)"></small>
-            <button class="dng" id="resetMenu">Reset ke menu awal</button>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Daftar transaksi</h3>
+            </div>
+            <div class="wrap" id="tbTrx"></div>
           </div>
 
-          <div class="wrap" id="tbMenu"></div>
-        </div>
-      </section>
-    </main>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Pengeluaran</h3>
+              <button id="tambahKeluar" type="button" class="ghost">
+                + Catat pengeluaran
+              </button>
+            </div>
+            <div class="wrap" id="tbKeluar"></div>
+          </div>
+        </section>
 
-    <!-- Bottom bar keranjang -->
-    <button id="bar">
+        <!-- ============ KELOLA MENU ============ -->
+        <section id="vMenu" class="page" hidden>
+          <div class="page-head">
+            <div>
+              <span class="eyebrow">Katalog produk</span>
+              <h1>Kelola Menu</h1>
+            </div>
+            <div class="bar">
+              <button id="backup" type="button" class="ghost">
+                Cadangkan
+              </button>
+              <button id="restore" type="button" class="ghost">Pulihkan</button>
+              <button class="pri" id="tambahMenu" type="button">
+                + Tambah Menu
+              </button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <label class="search">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="6.5" />
+                  <path d="m20 20-4.2-4.2" />
+                </svg>
+                <input
+                  id="cariMenu"
+                  type="search"
+                  placeholder="Cari menu"
+                  aria-label="Cari menu"
+                />
+              </label>
+              <small id="infoBackup"></small>
+              <button class="dng" id="resetMenu" type="button">
+                Reset ke menu awal
+              </button>
+              <input
+                type="file"
+                id="fileRestore"
+                accept=".json,application/json"
+                hidden
+              />
+            </div>
+
+            <div class="wrap" id="tbMenu"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Bottom bar keranjang (HP) -->
+    <button id="bar" type="button">
       <span id="barN">0 item</span>
       <span id="barT">Rp 0</span>
     </button>
 
     <!-- Modal form menu -->
     <div class="modal" id="modalForm">
-      <div class="box">
+      <div class="box" role="dialog" aria-modal="true" aria-labelledby="fJudul">
         <h3 id="fJudul">Menu</h3>
 
-        <label>Nama menu</label>
+        <label for="fNama">Nama menu</label>
         <input id="fNama" />
 
-        <label>Kategori</label>
+        <label for="fKat">Kategori</label>
         <select id="fKat">
           <option value="minuman">Minuman</option>
           <option value="makanan">Makanan</option>
         </select>
 
-        <div id="fMin">
-          <label>Harga Panas (kosongkan jika tidak ada)</label>
-          <input id="fPanas" inputmode="numeric" />
-
-          <label>Harga Dingin (kosongkan jika tidak ada)</label>
-          <input id="fDingin" inputmode="numeric" />
+        <div id="fMin" class="two">
+          <div>
+            <label for="fPanas">Harga panas</label>
+            <input id="fPanas" inputmode="numeric" placeholder="Kosongkan jika tidak ada" />
+          </div>
+          <div>
+            <label for="fDingin">Harga dingin</label>
+            <input id="fDingin" inputmode="numeric" placeholder="Kosongkan jika tidak ada" />
+          </div>
         </div>
 
         <div id="fMak">
-          <label>Harga</label>
+          <label for="fHarga">Harga</label>
           <input id="fHarga" inputmode="numeric" />
         </div>
 
-        <label>Tambahan (opsional), contoh: + pake telor</label>
-        <input id="fTamNama" />
-
-        <label>Harga tambahan</label>
-        <input id="fTamHarga" inputmode="numeric" />
+        <div class="two">
+          <div>
+            <label for="fTamNama">Tambahan (opsional)</label>
+            <input id="fTamNama" placeholder="+ pake telor" />
+          </div>
+          <div>
+            <label for="fTamHarga">Harga tambahan</label>
+            <input id="fTamHarga" inputmode="numeric" />
+          </div>
+        </div>
 
         <label>Foto menu (opsional)</label>
-        <div id="fPrev"></div>
-
-        <div class="row" style="margin-top: 8px">
-          <button id="fFotoBtn" type="button">Pilih / Ambil Foto</button>
-          <button id="fFotoHapus" type="button">Hapus Foto</button>
+        <div class="foto-row">
+          <div id="fPrev"></div>
+          <div class="row">
+            <button id="fFotoBtn" type="button" class="ghost">Pilih foto</button>
+            <button id="fFotoHapus" type="button" class="ghost">Hapus</button>
+          </div>
         </div>
 
         <input type="file" id="fFile" accept="image/*" hidden />
 
-        <div class="row" style="margin-top: 16px">
-          <button id="fBatal">Batal</button>
-          <button class="pri" id="fSimpan">Simpan</button>
+        <div class="row box-foot">
+          <button id="fBatal" type="button" class="ghost">Batal</button>
+          <button class="pri" id="fSimpan" type="button">Simpan</button>
         </div>
       </div>
     </div>
@@ -312,58 +444,65 @@
         <div id="struk"></div>
 
         <div id="strukBtn">
-          <button class="pri" id="cetak">Cetak Struk</button>
+          <button class="pri" id="cetak" type="button">Cetak Struk</button>
           <button id="wa" type="button">Kirim WhatsApp</button>
-          <button id="baru" class="ghost">Transaksi Baru</button>
+          <button id="baru" class="ghost" type="button">Transaksi Baru</button>
         </div>
       </div>
     </div>
 
     <!-- Modal pengeluaran -->
     <div class="modal" id="modalKeluar">
-      <div class="box">
-        <h3>Catat Pengeluaran</h3>
+      <div class="box" role="dialog" aria-modal="true">
+        <h3>Catat pengeluaran</h3>
 
-        <label>Keterangan (contoh: beli gas, kopi, es batu)</label>
-        <input id="kKet" />
+        <label for="kKet">Keterangan</label>
+        <input id="kKet" placeholder="Beli gas, kopi, es batu…" />
 
-        <label>Jumlah</label>
-        <input id="kJml" inputmode="numeric" placeholder="Rp 0" />
+        <div class="two">
+          <div>
+            <label for="kJml">Jumlah</label>
+            <input id="kJml" inputmode="numeric" placeholder="Rp 0" />
+          </div>
+          <div>
+            <label for="kTgl">Tanggal</label>
+            <input type="date" id="kTgl" />
+          </div>
+        </div>
 
-        <label>Tanggal</label>
-        <input type="date" id="kTgl" />
-
-        <div class="row" style="margin-top: 16px">
-          <button id="kBatal">Batal</button>
-          <button class="pri" id="kSimpan">Simpan</button>
+        <div class="row box-foot">
+          <button id="kBatal" type="button" class="ghost">Batal</button>
+          <button class="pri" id="kSimpan" type="button">Simpan</button>
         </div>
       </div>
     </div>
 
     <!-- Modal login -->
     <div class="modal" id="login">
-      <div class="box">
-        <h3>Masuk Kasir</h3>
+      <div class="box login-box" role="dialog" aria-modal="true">
+        <span class="mark" aria-hidden="true">W</span>
+        <h3>Masuk ke kasir</h3>
+        <p class="sub">WARBUL 165 · Point of Sale</p>
 
-        <label>Email</label>
+        <label for="lEmail">Email</label>
         <input id="lEmail" type="email" autocomplete="username" />
 
-        <label>Password</label>
+        <label for="lPass">Password</label>
         <input id="lPass" type="password" autocomplete="current-password" />
 
-        <div class="row" style="margin-top: 16px">
-          <button class="pri" id="lMasuk">Masuk</button>
+        <div class="row box-foot">
+          <button class="pri" id="lMasuk" type="button">Masuk</button>
         </div>
       </div>
     </div>
 
     <!-- Modal pesanan ditahan -->
     <div class="modal" id="modalTahan">
-      <div class="box">
+      <div class="box" role="dialog" aria-modal="true">
         <h3>Pesanan ditahan</h3>
         <div id="listTahan"></div>
-        <div class="row" style="margin-top: 16px">
-          <button id="tTutup">Tutup</button>
+        <div class="row box-foot">
+          <button id="tTutup" type="button" class="ghost">Tutup</button>
         </div>
       </div>
     </div>

@@ -47,6 +47,23 @@ const tulis = (k, v) => {
   }
 };
 
+/* Ikon garis (SVG) yang dipakai di markup dinamis */
+const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  plus: svg('<path d="M12 5v14M5 12h14"/>'),
+  minus: svg('<path d="M5 12h14"/>'),
+  x: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+  menu: svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+  sun: svg(
+    '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
+  ),
+  moon: svg('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>'),
+  struk: svg(
+    '<path d="M6 3.5h12v17l-2.5-1.6-2 1.6-1.5-1.2-1.5 1.2-2-1.6L6 20.5v-17Z"/><path d="M9 8.5h6M9 12h6M9 15.5h3"/>',
+  ),
+  cari: svg('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>'),
+};
+
 let tt;
 
 function toast(m) {
@@ -268,7 +285,7 @@ function bukaNavigasi() {
   mainNav.classList.add("open");
   menuToggle.setAttribute("aria-expanded", "true");
   menuToggle.setAttribute("aria-label", "Tutup navigasi");
-  menuToggle.textContent = "✕";
+  menuToggle.innerHTML = ICON.x;
 }
 
 function tutupNavigasi() {
@@ -277,7 +294,7 @@ function tutupNavigasi() {
   mainNav.classList.remove("open");
   menuToggle.setAttribute("aria-expanded", "false");
   menuToggle.setAttribute("aria-label", "Buka navigasi");
-  menuToggle.textContent = "☰";
+  menuToggle.innerHTML = ICON.menu;
 }
 
 if (menuToggle && mainNav) {
@@ -310,6 +327,7 @@ if (menuToggle && mainNav) {
 
       tutupNavigasi();
       scrollTo(0, 0);
+      $("#utama").scrollTop = 0;
     };
   });
 
@@ -342,28 +360,22 @@ if (menuToggle && mainNav) {
   }
 }
 
-/* ===== Gambar menu: foto unggahan, atau ikon emoji bawaan ===== */
+/* ===== Gambar menu: foto unggahan, atau monogram inisial nama ===== */
 
-function ikon(m) {
-  const n = m.nama.toLowerCase();
+function inisial(nama) {
+  const w = String(nama || "?")
+    .replace(/[^\p{L}\p{N}\s]/gu, "")
+    .trim()
+    .split(/\s+/);
 
-  if (/indomie|pop mie/.test(n)) return "🍜";
-  if (/roti/.test(n)) return "🍞";
-  if (/sosis/.test(n)) return "🌭";
-  if (/baso/.test(n)) return "🍢";
-  if (/kentang/.test(n)) return "🍟";
-  if (/platter/.test(n)) return "🍱";
-  if (/teh/.test(n)) return "🍵";
-  if (/pop ice|nutrisari/.test(n)) return "🧃";
-  if (/susu|milo|ovaltine|choclatos|beng/.test(n)) return "🥛";
-
-  return m.kat === "makanan" ? "🍽️" : "☕";
+  return ((w[0] || "?")[0] + (w[1] ? w[1][0] : (w[0] || "")[1] || ""))
+    .toUpperCase();
 }
 
 const foto = (m, c, v) => {
   const g = (v === "dingin" && m.gambarDingin) || m.gambar;
 
-  return `<div class="${c}${g ? " img" : ""}">${g ? `<img src="${g}" alt="${esc(m.nama)}">` : ikon(m)}</div>`;
+  return `<div class="${c}${g ? " img" : ""}">${g ? `<img src="${g}" alt="${esc(m.nama)}" loading="lazy" decoding="async">` : `<span class="ini" aria-hidden="true">${esc(inisial(m.nama))}</span>`}</div>`;
 };
 
 /* Perkecil foto (maks 320px, JPEG) supaya hemat ruang localStorage */
@@ -439,18 +451,21 @@ function jualPerMenu() {
 function tombol(m, k) {
   let b = "";
 
+  /* Label varian hanya ditampilkan bila tidak jelas dari kategori aktif */
+  const btn = (v, label, harga, cls = "") =>
+    `<button type="button" class="add${cls}" onclick="tambah('${m.id}','${v}')" aria-label="Tambah ${esc(m.nama)} ${esc(label)}">${kat === "top" || cls ? `<em>${esc(label)}</em>` : ""}<span>${harga}</span><i>${ICON.plus}</i></button>`;
+
   if (k === "panas" && m.kat === "minuman" && m.panas > 0)
-    b = `<button onclick="tambah('${m.id}','panas')">Panas <span>${rp(m.panas)}</span></button>`;
+    b = btn("panas", "Panas", rp(m.panas));
 
   if (k === "dingin" && m.kat === "minuman" && m.dingin > 0)
-    b = `<button onclick="tambah('${m.id}','dingin')">Dingin <span>${rp(m.dingin)}</span></button>`;
+    b = btn("dingin", "Dingin", rp(m.dingin));
 
   if (k === "makanan" && m.kat === "makanan") {
-    b = `<button onclick="tambah('${m.id}','main')">Pesan <span>${rp(m.harga)}</span></button>`;
+    b = btn("main", "Porsi", rp(m.harga));
 
     m.tambahan.forEach(
-      (t, i) =>
-        (b += `<button class="ex" onclick="tambah('${m.id}','ex${i}')">${esc(t.nama)} <span>+${rp(t.harga)}</span></button>`),
+      (t, i) => (b += btn("ex" + i, t.nama, "+" + rp(t.harga), " ex")),
     );
   }
 
@@ -486,12 +501,12 @@ function renderMenu() {
     const v = kat === "top" ? (m.panas ? "panas" : "dingin") : kat;
 
     if (btn)
-      h += `<div class="mi${m.habis ? " habis" : ""}">${foto(m, "ph", v)}<b>${esc(m.nama)}${m.habis ? " · Habis" : ""}</b>${btn}</div>`;
+      h += `<article class="mi${m.habis ? " habis" : ""}"><div class="media">${foto(m, "ph", v)}${m.habis ? '<span class="tag">Habis</span>' : ""}</div><div class="mi-body"><b>${esc(m.nama)}</b><div class="acts">${btn}</div></div></article>`;
   });
 
   $("#menuGrid").innerHTML =
     h ||
-    `<div class="empty">${kat === "top" ? "Belum ada penjualan. Menu terlaris akan muncul di sini." : "Menu tidak ditemukan."}</div>`;
+    `<div class="empty">${ICON.cari}<b>${kat === "top" ? "Belum ada penjualan" : "Menu tidak ditemukan"}</b>${kat === "top" ? "Menu terlaris akan muncul di sini." : "Coba kata kunci lain."}</div>`;
 }
 
 function tambah(id, v) {
@@ -521,6 +536,18 @@ function tambah(id, v) {
 
   if (ada) ada.qty++;
   else cart.push({ key, nama, harga, qty: 1 });
+
+  /* Umpan balik visual singkat pada tombol yang ditekan */
+  const b = window.event && window.event.target && window.event.target.closest
+    ? window.event.target.closest(".add")
+    : null;
+
+  if (b) {
+    b.classList.remove("hit");
+    void b.offsetWidth;
+    b.classList.add("hit");
+    setTimeout(() => b.classList.remove("hit"), 400);
+  }
 
   renderCart();
 }
@@ -564,22 +591,41 @@ function hapus(key) {
   renderCart();
 }
 
+/* Nomor transaksi berikutnya untuk hari ini */
+function noBerikut() {
+  const h = kunciTgl(new Date());
+
+  return (
+    trx
+      .filter((x) => kunciTgl(new Date(x.tanggal)) === h)
+      .reduce((m, x) => Math.max(m, x.no), 0) + 1
+  );
+}
+
 function renderCart() {
   $("#lines").innerHTML = cart.length
     ? cart
         .map(
           (c) => `
     <div class="line">
-      <div><b>${esc(c.nama)}</b><br><small>${rp(c.harga)} × ${c.qty} = ${rp(c.harga * c.qty)}</small></div>
+      <div class="ln-name">${esc(c.nama)}</div>
+      <div class="ln-tot">${rp(c.harga * c.qty)}</div>
+      <div class="ln-unit">${rp(c.harga)} / item</div>
       <div class="q">
-        <button onclick="ubahQty('${c.key}',-1)" aria-label="Kurangi">−</button><b>${c.qty}</b>
-        <button onclick="ubahQty('${c.key}',1)" aria-label="Tambah">+</button>
-        <button class="dng" onclick="hapus('${c.key}')" aria-label="Hapus">✕</button>
+        <div class="step">
+          <button type="button" onclick="ubahQty('${c.key}',-1)" aria-label="Kurangi ${esc(c.nama)}">${ICON.minus}</button><b>${c.qty}</b><button type="button" onclick="ubahQty('${c.key}',1)" aria-label="Tambah ${esc(c.nama)}">${ICON.plus}</button>
+        </div>
+        <button type="button" class="ln-x" onclick="hapus('${c.key}')" aria-label="Hapus ${esc(c.nama)}">${ICON.x}</button>
       </div>
     </div>`,
         )
         .join("")
-    : '<div class="empty">Keranjang kosong.<br>Pilih menu untuk mulai.</div>';
+    : `<div class="empty">${ICON.struk}<b>Belum ada pesanan</b>Pilih menu di sebelah untuk memulai.</div>`;
+
+  const n = jmlItem();
+
+  $("#cartMeta").textContent =
+    "#" + String(noBerikut()).padStart(3, "0") + (n ? " · " + n + " item" : "");
 
   const t = totalCart();
 
@@ -591,6 +637,7 @@ function renderCart() {
   $("#total").textContent = rp(t);
   $("#barN").textContent = jmlItem() + " item · Lihat Pesanan";
   $("#barT").textContent = rp(t);
+  $("#bar").classList.toggle("kosong", !cart.length);
 
   renderBayar();
 }
@@ -607,11 +654,14 @@ function renderBayar() {
 
   const k = bayar - t;
 
-  $("#kLabel").textContent = k < 0 && t > 0 ? "Status" : "Kembalian";
+  $("#kLabel").textContent = k < 0 && t > 0 && bayar > 0 ? "Status" : "Kembalian";
 
   const el = $("#kembali");
 
-  if (t > 0 && k < 0) {
+  if (t > 0 && !bayar) {
+    el.textContent = "Menunggu pembayaran";
+    el.className = "wait";
+  } else if (t > 0 && k < 0) {
     el.textContent = "Uang kurang " + rp(-k);
     el.className = "warn";
   } else {
@@ -1017,8 +1067,9 @@ function renderTren() {
   const best = pts.reduce((m, p) => (p.v > m.v ? p : m), pts[0]);
   const ch = prev > 0 ? ((tot - prev) / prev) * 100 : null;
 
-  const W = 640;
-  const H = 220;
+  /* Lebar SVG mengikuti lebar panel supaya teks tidak ikut membesar/mengecil */
+  const W = Math.max(300, Math.round($("#tren").clientWidth || 640));
+  const H = W < 560 ? 200 : 240;
   const L = 46;
   const R = 12;
   const T = 14;
@@ -1092,6 +1143,15 @@ function renderTren() {
     "</div>";
 }
 
+let trenRz;
+
+window.addEventListener("resize", () => {
+  clearTimeout(trenRz);
+  trenRz = setTimeout(() => {
+    if (!$("#vRekap").hidden) renderTren();
+  }, 200);
+});
+
 $("#hariIni").onclick = () => {
   $("#tgl").value = kunciTgl(new Date());
   renderRekap();
@@ -1125,20 +1185,22 @@ function renderRekap() {
 
   renderKeluar(kl);
 
+  const metodeRinci = ["Tunai", "QRIS", "Transfer"]
+    .map((m) => `<p><span>${m}</span><b>${rp(mt(m))}</b></p>`)
+    .join("");
+
   $("#stats").innerHTML = [
-    ["Total Pendapatan", rp(tot)],
-    ["Jumlah Transaksi", L.length],
-    ["Item Terjual", qty],
-    ["Rata-rata / Transaksi", rp(L.length ? tot / L.length : 0)],
-    ["Tunai", rp(mt("Tunai"))],
-    ["QRIS", rp(mt("QRIS"))],
-    ["Transfer", rp(mt("Transfer"))],
-    ["Pengeluaran", rp(tk)],
-    ["Laba Bersih", rp(tot - tk)],
+    ["Total Pendapatan", rp(tot), "hi lg"],
+    ["Laba Bersih", rp(tot - tk), "hi"],
+    ["Pengeluaran", rp(tk), ""],
+    ["Jumlah Transaksi", L.length, ""],
+    ["Item Terjual", qty, ""],
+    ["Rata-rata / Transaksi", rp(L.length ? tot / L.length : 0), ""],
+    ["Metode Pembayaran", metodeRinci, "mtd"],
   ]
     .map(
-      ([a, b]) =>
-        `<div class="stat${a === "Total Pendapatan" || a === "Laba Bersih" ? " hi" : ""}"><small>${a}</small><div>${b}</div></div>`,
+      ([a, b, c]) =>
+        `<div class="stat ${c}"><small>${a}</small><div>${b}</div></div>`,
     )
     .join("");
 
@@ -1309,7 +1371,7 @@ function renderKelola() {
         .map(
           (
             m,
-          ) => `<tr><td>${foto(m, "th")}${esc(m.nama)}${m.habis ? ' <small class="warn">(Habis)</small>' : ""}</td><td>${m.kat === "minuman" ? "Minuman" : "Makanan"}</td>
+          ) => `<tr><td><div class="nm">${foto(m, "th")}<span>${esc(m.nama)}${m.habis ? ' <small class="warn">· Habis</small>' : ""}</span></div></td><td>${m.kat === "minuman" ? "Minuman" : "Makanan"}</td>
     <td class="r">${m.kat === "minuman" ? (m.panas ? rp(m.panas) : "-") : rp(m.harga)}</td>
     <td class="r">${m.kat === "minuman" ? (m.dingin ? rp(m.dingin) : "-") : "-"}</td>
     <td>${m.tambahan.map((t) => esc(t.nama) + " (+" + rp(t.harga) + ")").join(", ") || "-"}</td>
@@ -1520,7 +1582,7 @@ $("#resetMenu").onclick = () => {
 function setTema(t) {
   document.documentElement.dataset.tema = t;
 
-  $("#tema").textContent = t === "terang" ? "🌙" : "☀️";
+  $("#tema").innerHTML = t === "terang" ? ICON.moon : ICON.sun;
   $("#tema").setAttribute(
     "aria-label",
     t === "terang" ? "Ganti ke mode gelap" : "Ganti ke mode terang",
@@ -1528,7 +1590,7 @@ function setTema(t) {
 
   const mc = document.querySelector('meta[name="theme-color"]');
 
-  if (mc) mc.content = t === "terang" ? "#f5f3ee" : "#0e0f12";
+  if (mc) mc.content = t === "terang" ? "#f4f3f0" : "#0b0b0c";
 
   try {
     localStorage.setItem("warbul_tema", t);
@@ -1943,7 +2005,27 @@ function chipHari() {
 
   $("#hariChip").innerHTML =
     `<small>Hari ini</small><b>${rp(L.reduce((a, x) => a + x.total, 0))}</b><small>${L.length} transaksi</small>`;
+
+  if ($("#cartMeta")) renderCart();
 }
+
+/* Jam & tanggal di bilah atas kasir */
+function jamTopbar() {
+  const d = new Date();
+
+  $("#jamSekarang").textContent =
+    d.toLocaleDateString("id-ID", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }) +
+    " · " +
+    jam(d);
+}
+
+jamTopbar();
+setInterval(jamTopbar, 15000);
 
 function statusOnl() {
   const o = navigator.onLine;

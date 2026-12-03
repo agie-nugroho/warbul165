@@ -1590,7 +1590,7 @@ function setTema(t) {
 
   const mc = document.querySelector('meta[name="theme-color"]');
 
-  if (mc) mc.content = t === "terang" ? "#f4f3f0" : "#0b0b0c";
+  if (mc) mc.content = t === "terang" ? "#33251c" : "#24180f";
 
   try {
     localStorage.setItem("warbul_tema", t);

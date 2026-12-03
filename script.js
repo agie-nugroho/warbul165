@@ -651,6 +651,9 @@ function renderBayar() {
   }
 
   $("#bayar").disabled = metode !== "Tunai";
+  $("#qk").hidden = metode === "QRIS";
+  $("#qrisBtn").hidden = metode !== "QRIS";
+  $("#qrisBtn").disabled = !t;
 
   const k = bayar - t;
 
@@ -1778,8 +1781,30 @@ document.querySelectorAll("#metode button").forEach(
       }
 
       renderBayar();
+
+      if (b.dataset.m === "QRIS" && totalCart()) bukaQris();
     }),
 );
+
+/* =====================================================
+   QRIS — tampilkan kode statis merchant ke pelanggan
+===================================================== */
+
+function bukaQris() {
+  if (!totalCart()) return toast("Keranjang masih kosong");
+
+  $("#qrisTotal").textContent = rp(totalCart());
+  $("#modalQris").classList.add("on");
+  $("#qrisLunas").focus();
+}
+
+$("#qrisBtn").onclick = bukaQris;
+$("#qrisTutup").onclick = () => $("#modalQris").classList.remove("on");
+
+$("#qrisLunas").onclick = () => {
+  $("#modalQris").classList.remove("on");
+  $("#btnBayar").click();
+};
 
 /* =====================================================
    TANDAI MENU HABIS / TERSEDIA

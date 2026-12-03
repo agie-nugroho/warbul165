@@ -2419,3 +2419,89 @@ td .nm {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ================= QRIS ================= */
+
+.qris-btn {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--ac) 45%, var(--ln2));
+  background: var(--ac-soft);
+  color: var(--ac);
+  font-weight: 600;
+}
+.qris-btn:hover {
+  background: var(--on);
+  border-color: var(--ac);
+}
+
+.qris-box {
+  width: min(100%, 400px);
+  text-align: center;
+}
+.qris-merchant {
+  margin: 0 0 16px;
+}
+.qris-merchant b {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+.qris-merchant small {
+  color: var(--mt);
+  font: 500 12px var(--mono);
+}
+/* kode selalu di atas putih agar bisa dipindai di tema gelap */
+.qris-code {
+  background: #fff;
+  border-radius: var(--r);
+  padding: 10px;
+  box-shadow:
+    inset 0 0 0 2px var(--rim),
+    inset 0 0 0 6px #fff,
+    inset 0 0 0 7px color-mix(in srgb, var(--rim) 30%, transparent);
+  width: min(100%, 300px);
+  margin: 0 auto;
+}
+.qris-code img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.qris-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin: 18px 0 8px;
+  padding-top: 10px;
+  border-top: 3px double var(--ln2);
+  text-align: left;
+}
+.qris-total span {
+  font-weight: 600;
+}
+.qris-total b {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+.qris-note {
+  margin: 0;
+  color: var(--mt);
+  font-size: 12px;
+  text-align: left;
+}
+.qris-box .box-foot button {
+  flex: 1;
+}
+
+@media print {
+  #modalQris {
+    display: none !important;
+  }
+}

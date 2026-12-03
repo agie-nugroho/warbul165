@@ -226,6 +226,12 @@
                 <input id="bayar" inputmode="numeric" placeholder="Rp 0" />
               </div>
               <div class="qk" id="qk"></div>
+              <button id="qrisBtn" type="button" class="qris-btn" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z" />
+                </svg>
+                Tampilkan QR ke pelanggan
+              </button>
 
               <div class="kb">
                 <span id="kLabel">Kembalian</span>
@@ -501,6 +507,36 @@
         <div id="listTahan"></div>
         <div class="row box-foot">
           <button id="tTutup" type="button" class="ghost">Tutup</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="modalQris">
+      <div class="box qris-box" role="dialog" aria-modal="true" aria-labelledby="qrisJudul">
+        <h3 id="qrisJudul">Bayar dengan QRIS</h3>
+        <p class="qris-merchant">
+          <b>WARBUL 165, Makanan &amp; Minuman</b>
+          <small>NMID ID1026474176678 · A01</small>
+        </p>
+        <div class="qris-code">
+          <img
+            src="qris.svg"
+            width="260"
+            height="260"
+            alt="Kode QRIS WARBUL 165 untuk dipindai pelanggan"
+          />
+        </div>
+        <div class="qris-total">
+          <span>Total dibayar</span>
+          <b id="qrisTotal">Rp 0</b>
+        </div>
+        <p class="qris-note">
+          Pindai dengan aplikasi e-wallet atau m-banking, lalu masukkan nominal di atas.
+          Tekan "Sudah dibayar" setelah notifikasi masuk.
+        </p>
+        <div class="row box-foot">
+          <button id="qrisTutup" type="button" class="ghost">Tutup</button>
+          <button id="qrisLunas" type="button" class="pri">Sudah dibayar</button>
         </div>
       </div>
     </div>

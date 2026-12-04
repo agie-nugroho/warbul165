@@ -541,6 +541,26 @@
       </div>
     </div>
 
+    <!-- Modal konfirmasi (pengganti dialog confirm() bawaan browser) -->
+    <div class="modal" id="modalKonfirmasi">
+      <div
+        class="box konf-box"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="konfJudul"
+        aria-describedby="konfPesan"
+      >
+        <span class="konf-ikon" id="konfIkon" aria-hidden="true"></span>
+        <h3 id="konfJudul"></h3>
+        <p id="konfPesan" class="konf-pesan"></p>
+        <div id="konfDetail" class="konf-detail" hidden></div>
+        <div class="row box-foot">
+          <button id="konfBatal" type="button" class="ghost">Batal</button>
+          <button id="konfOk" type="button" class="pri"></button>
+        </div>
+      </div>
+    </div>
+
     <div id="toast" role="status" aria-live="polite"></div>
 
     <!-- Supabase -->

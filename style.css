@@ -1,8 +1,9 @@
 /* =====================================================
-   WARBUL 165 — POS STYLESHEET (v5 · "Midnight & Champagne")
-   Dunia visual: navy malam yang dalam, aksen emas champagne,
-   permukaan abu dingin. Foto menu di atas "piring" putih
-   berbibir emas tipis, panel pesanan seperti nota.
+   WARBUL 165 — POS STYLESHEET (v6 · "Service Counter")
+   Konter servis: kanvas abu netral, kartu menu yang bisa
+   dipindai cepat, tinta navy sebagai satu-satunya warna aksi.
+   Emas champagne hanya untuk merek. Status pesanan terlihat
+   langsung di kartu (badge jumlah).
    Rail | Katalog | Panel pesanan | Laporan | Print
 ===================================================== */
 
@@ -12,7 +13,7 @@
   color-scheme: light;
 
   /* permukaan: porselen dingin */
-  --bg: #f3f4f7;
+  --bg: #f1f2f4;
   --pn: #ffffff;
   --pn2: #f6f7f9;
   --pn3: #e8ebf0;
@@ -28,17 +29,17 @@
   --ln: #e2e5eb;
   --ln2: #cdd2db;
 
-  /* aksen teks (emas tua) — kontras AA di atas putih */
-  --ac: #8a6820;
-  --ac2: #6c5118;
-  --ac-soft: #f6f0e2;
-  --on: rgba(184, 149, 74, 0.2);
-  --rim: #b8954a; /* bibir emas champagne */
+  /* aksen aksi: tinta navy */
+  --ac: #24345a;
+  --ac2: #121a2c;
+  --ac-soft: #eef0f5;
+  --on: rgba(18, 26, 44, 0.08);
+  --brand: #d6b36a; /* emas champagne, khusus tanda merek */
 
   /* rail: navy malam */
   --rail-bg: #121a2c;
   --rail-tx: rgba(232, 236, 245, 0.7);
-  --rail-on: rgba(214, 179, 106, 0.16);
+  --rail-on: rgba(255, 255, 255, 0.09);
   --rail-ln: rgba(232, 236, 245, 0.1);
 
   /* tombol utama: navy */
@@ -78,7 +79,7 @@
   --pn2: #171d2a;
   --pn3: #202837;
   --in: #0d111a;
-  --tile: #eef0f3;
+  --tile: #e7e9ed;
 
   --tx: #eef1f6;
   --tx2: #c2c8d3;
@@ -91,11 +92,11 @@
   --ac2: #e6c98a;
   --ac-soft: #1d2130;
   --on: rgba(214, 179, 106, 0.15);
-  --rim: #b8954a;
+  --brand: #d6b36a;
 
   --rail-bg: #0e1424;
   --rail-tx: rgba(232, 236, 245, 0.64);
-  --rail-on: rgba(214, 179, 106, 0.14);
+  --rail-on: rgba(255, 255, 255, 0.07);
   --rail-ln: rgba(232, 236, 245, 0.07);
 
   --pri: #d6b36a;
@@ -420,20 +421,16 @@ main {
   gap: 12px;
 }
 
-/* tanda merek: piring putih berbibir emas */
+/* tanda merek: monogram datar */
 .mark {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
-  background: #fbfbfc;
+  background: var(--brand);
   color: #121a2c;
-  box-shadow:
-    inset 0 0 0 3px #b8954a,
-    inset 0 0 0 4px #fbfbfc,
-    inset 0 0 0 5px rgba(184, 149, 74, 0.3);
-  font: 700 18px/1 var(--font);
+  font: 700 17px/1 var(--font);
   letter-spacing: -0.03em;
   flex: none;
 }
@@ -489,8 +486,10 @@ main {
 #mainNav button.on {
   color: #fff;
   background: var(--rail-on);
-  box-shadow: inset 0 0 0 1px var(--rail-ln);
   font-weight: 600;
+}
+#mainNav button.on svg {
+  color: var(--brand);
 }
 
 .hr {
@@ -639,8 +638,9 @@ main {
 /* Tab kategori */
 .cats {
   display: flex;
-  gap: 4px;
+  gap: 8px;
   margin-top: 16px;
+  padding-bottom: 14px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -648,37 +648,44 @@ main {
   display: none;
 }
 .cats button {
-  position: relative;
   flex: none;
-  min-height: 44px;
+  gap: 8px;
+  min-height: 40px;
   padding: 0 14px;
-  background: none;
-  border: 0;
-  border-radius: var(--r-s) var(--r-s) 0 0;
-  color: var(--mt);
+  background: var(--pn);
+  border: 1px solid var(--ln);
+  border-radius: 999px;
+  color: var(--tx2);
   font-size: 14px;
   font-weight: 500;
 }
-.cats button:first-child {
-  margin-left: -14px;
-}
 .cats button:hover {
-  background: none;
+  background: var(--pn);
+  border-color: var(--ln2);
   color: var(--tx);
 }
 .cats button.on {
-  color: var(--tx);
+  background: var(--pri);
+  border-color: var(--pri);
+  color: var(--pri-tx);
   font-weight: 600;
 }
-.cats button.on::after {
-  content: "";
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: -1px;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
-  background: var(--ac);
+/* jumlah item per kategori, diisi dari script */
+.cats button[data-n]::after {
+  content: attr(data-n);
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--pn3);
+  color: var(--mt);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.cats button.on[data-n]::after {
+  background: color-mix(in srgb, var(--pri-tx) 18%, transparent);
+  color: var(--pri-tx);
 }
 
 /* Segmented control */
@@ -731,27 +738,46 @@ main {
   flex-direction: column;
   background: var(--pn);
   border: 1px solid var(--ln);
-  border-radius: var(--r-l);
-  padding: 8px;
+  border-radius: 12px;
+  overflow: hidden;
   transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+/* sudah ada di pesanan: garis tinta + badge jumlah */
+.mi.dipesan {
+  border-color: var(--pri);
+  box-shadow: inset 0 0 0 1px var(--pri);
+}
+.qty-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--pri);
+  color: var(--pri-tx);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
 }
 
 .media {
   position: relative;
 }
 
-/* piring: putih dengan bibir emas tipis */
+/* area foto: rata tepi atas kartu, latar netral untuk foto kemasan */
 .ph {
   width: 100%;
   aspect-ratio: 4 / 3;
-  border-radius: 9px;
   background: var(--tile);
-  box-shadow:
-    inset 0 0 0 2px color-mix(in srgb, var(--rim) 70%, transparent),
-    inset 0 0 0 5px var(--tile),
-    inset 0 0 0 6px color-mix(in srgb, var(--rim) 14%, transparent);
+  border-bottom: 1px solid var(--ln);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -762,13 +788,12 @@ main {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  padding: 9%;
+  padding: 8%;
   mix-blend-mode: multiply;
-  transition: transform 0.35s var(--ease);
 }
 .ini {
   font: 700 34px/1 var(--font);
-  color: var(--rim);
+  color: var(--mt);
   letter-spacing: -0.02em;
   user-select: none;
 }
@@ -790,7 +815,7 @@ main {
   flex-direction: column;
   flex: 1;
   gap: 10px;
-  padding: 10px 2px 0;
+  padding: 10px 10px 10px;
 }
 
 .mi-body b {
@@ -845,7 +870,7 @@ main {
   place-items: center;
   background: var(--pn);
   border: 1px solid var(--ln2);
-  color: var(--ac);
+  color: var(--tx);
   transition:
     background 0.15s ease,
     color 0.15s ease,
@@ -857,7 +882,7 @@ main {
   stroke-width: 2.2;
 }
 .mi .add:hover {
-  background: var(--ac-soft);
+  background: var(--pn3);
 }
 .mi .add:hover i,
 .mi .add.hit i {
@@ -874,8 +899,8 @@ main {
   border: 1px dashed var(--ln2);
 }
 .mi .add.ex:hover {
-  background: var(--ac-soft);
-  border-color: color-mix(in srgb, var(--ac) 45%, var(--ln2));
+  background: var(--pn2);
+  border-color: var(--ac);
 }
 .mi .add.ex em {
   flex: 1 1 100%;
@@ -908,12 +933,8 @@ main {
 }
 
 @media (hover: hover) {
-  .mi:hover {
-    border-color: color-mix(in srgb, var(--ac) 30%, var(--ln));
-    box-shadow: var(--sh);
-  }
-  .mi:hover .ph img {
-    transform: scale(1.04);
+  .mi:not(.dipesan):hover {
+    border-color: var(--ln2);
   }
 }
 
@@ -975,13 +996,11 @@ main {
 .ch h2 {
   font-size: 20px;
 }
-/* nomor nota bergaya cap */
 .meta {
   display: inline-block;
-  color: var(--ac);
-  font: 500 12px var(--mono);
+  color: var(--mt);
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
   white-space: nowrap;
 }
 .ch-act {
@@ -1084,8 +1103,8 @@ main {
   color: var(--tx2);
 }
 .step button:hover {
-  background: var(--ac-soft);
-  color: var(--ac);
+  background: var(--pn3);
+  color: var(--tx);
 }
 .step button svg,
 .ln-x svg {
@@ -1143,7 +1162,6 @@ main {
   font-variant-numeric: tabular-nums;
 }
 
-/* garis ganda di atas total, seperti nota */
 .total {
   display: flex;
   justify-content: space-between;
@@ -1151,7 +1169,7 @@ main {
   gap: 8px;
   margin: 8px 0 14px;
   padding-top: 10px;
-  border-top: 3px double var(--ln2);
+  border-top: 1px solid var(--ln);
 }
 .total span {
   font-size: 14px;
@@ -1199,9 +1217,9 @@ main {
   font-variant-numeric: tabular-nums;
 }
 .qk button:hover {
-  background: var(--ac-soft);
-  border-color: color-mix(in srgb, var(--ac) 40%, var(--ln));
-  color: var(--ac);
+  background: var(--pn2);
+  border-color: var(--ln2);
+  color: var(--tx);
 }
 
 .kb {
@@ -1261,11 +1279,19 @@ main {
   font-size: 16px;
   border-radius: var(--r);
 }
-#btnBayar:not(:disabled)::after {
-  content: "Ctrl ↵";
-  font: 500 11px var(--mono);
-  opacity: 0.65;
-  margin-left: 4px;
+#btnBayar {
+  justify-content: space-between;
+  padding: 0 18px;
+}
+#btnBayar span {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#btnBayar:disabled {
+  justify-content: center;
+}
+#btnBayar:disabled span {
+  display: none;
 }
 
 #sheetBg {
@@ -1511,7 +1537,7 @@ td .nm {
   height: 42px;
   border-radius: 50%;
   background: var(--tile);
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--rim) 60%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ln2) 60%, transparent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1902,11 +1928,15 @@ td .nm {
     padding-left: 18px;
     padding-right: 18px;
   }
-  #btnBayar:not(:disabled)::after {
-    display: none;
-  }
   #stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* panel sempit: total sudah tampil di atas tombol */
+  #btnBayar {
+    justify-content: center;
+  }
+  #btnBayar span {
+    display: none;
   }
   .ch > div:first-child {
     flex-direction: column;
@@ -1962,6 +1992,14 @@ td .nm {
 @media (max-width: 767px) {
   body {
     overflow: auto;
+  }
+
+  /* bottom sheet selebar layar: nominal muat lagi di tombol Bayar */
+  #btnBayar {
+    justify-content: space-between;
+  }
+  #btnBayar span {
+    display: inline;
   }
 
   .app {
@@ -2093,33 +2131,26 @@ td .nm {
   .cats {
     margin-top: 8px;
   }
+  .cats {
+    margin-left: -16px;
+    margin-right: -16px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
   .cats button {
     padding: 0 12px;
-  }
-  .cats button:first-child {
-    margin-left: -12px;
-  }
-  .cats button.on::after {
-    left: 12px;
-    right: 12px;
+    min-height: 40px;
   }
 
   #menuGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
-  .mi {
-    padding: 6px;
-    border-radius: 12px;
-  }
-  .ph {
-    border-radius: 8px;
-  }
   .ini {
     font-size: 28px;
   }
   .mi-body {
-    padding: 8px 2px 0;
+    padding: 8px 8px 8px;
     gap: 8px;
   }
   .mi-body b {
@@ -2200,9 +2231,6 @@ td .nm {
   }
   .total b {
     font-size: 26px;
-  }
-  #btnBayar:not(:disabled)::after {
-    display: none;
   }
 
   #bar {
@@ -2467,9 +2495,9 @@ td .nm {
   border-radius: var(--r);
   padding: 10px;
   box-shadow:
-    inset 0 0 0 2px var(--rim),
+    inset 0 0 0 2px var(--ln2),
     inset 0 0 0 6px #fff,
-    inset 0 0 0 7px color-mix(in srgb, var(--rim) 30%, transparent);
+    inset 0 0 0 7px color-mix(in srgb, var(--ln2) 30%, transparent);
   width: min(100%, 300px);
   margin: 0 auto;
 }
@@ -2510,6 +2538,131 @@ td .nm {
 
 @media print {
   #modalQris {
+    display: none !important;
+  }
+}
+
+/* ================= KONFIRMASI ================= */
+
+#modalKonfirmasi {
+  z-index: 70; /* di atas modal lain, misalnya daftar pesanan ditahan */
+}
+
+.konf-box {
+  width: min(100%, 400px);
+  padding: 24px;
+}
+
+.konf-ikon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  background: var(--ac-soft);
+  color: var(--ac);
+}
+.konf-ikon svg {
+  width: 22px;
+  height: 22px;
+}
+.konf-box.bahaya .konf-ikon {
+  background: var(--dbg);
+  color: var(--dtx);
+}
+
+.konf-box h3 {
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+
+.konf-pesan {
+  margin: 0;
+  color: var(--tx2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ringkasan objek yang akan terkena tindakan */
+.konf-detail {
+  margin-top: 16px;
+  border: 1px solid var(--ln);
+  border-radius: var(--r);
+  background: var(--pn2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.konf-detail p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 9px 12px;
+  color: var(--tx2);
+}
+.konf-detail p + p {
+  border-top: 1px solid var(--ln);
+}
+.konf-detail p span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.konf-detail p b {
+  flex: none;
+  color: var(--tx);
+  font-weight: 600;
+}
+.konf-detail p.lebih {
+  color: var(--mt);
+}
+
+.konf-box .box-foot {
+  margin-top: 20px;
+  padding-top: 0;
+  border-top: 0;
+}
+.konf-box .box-foot button {
+  flex: 1;
+  min-height: 46px;
+}
+
+/* tombol tindakan berbahaya: merah solid */
+.konf-box.bahaya #konfOk {
+  background: var(--er);
+  border-color: var(--er);
+  color: #fff;
+}
+.konf-box.bahaya #konfOk:hover {
+  background: color-mix(in srgb, var(--er) 86%, #000);
+  border-color: color-mix(in srgb, var(--er) 86%, #000);
+}
+[data-tema="gelap"] .konf-box.bahaya #konfOk {
+  background: #d4574a;
+  border-color: #d4574a;
+}
+[data-tema="gelap"] .konf-box.bahaya #konfOk:hover {
+  background: #e0685b;
+  border-color: #e0685b;
+}
+
+@media (max-width: 767px) {
+  /* HP: konfirmasi muncul dari bawah, dekat jempol */
+  #modalKonfirmasi {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .konf-box {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    border-radius: 18px 18px 0 0;
+    padding: 24px 18px calc(18px + env(safe-area-inset-bottom));
+  }
+}
+
+@media print {
+  #modalKonfirmasi {
     display: none !important;
   }
 }

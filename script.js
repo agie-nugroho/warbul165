@@ -74,6 +74,73 @@ function toast(m) {
   tt = setTimeout(() => (t.style.display = "none"), 1800);
 }
 
+/* ===== Konfirmasi: modal bergaya aplikasi pengganti confirm() =====
+   konfirmasi({ judul, pesan, detail: [[label, nilai], ...], ok, bahaya })
+   menghasilkan Promise<boolean>. */
+
+const IKON_KONF = {
+  hapus: svg(
+    '<path d="M4.5 7h15M10 11v5.5M14 11v5.5M6.5 7l.9 12.5h9.2L17.5 7M9.5 7V4.5h5V7"/>',
+  ),
+  info: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>'),
+};
+
+let tutupKonf = null;
+
+function konfirmasi({ judul, pesan = "", detail = [], ok = "Ya", bahaya = false }) {
+  if (tutupKonf) tutupKonf(false);
+
+  const m = $("#modalKonfirmasi");
+  const box = m.querySelector(".box");
+  const asal = document.activeElement;
+  const maks = 4;
+
+  box.classList.toggle("bahaya", bahaya);
+  $("#konfIkon").innerHTML = bahaya ? IKON_KONF.hapus : IKON_KONF.info;
+  $("#konfJudul").textContent = judul;
+  $("#konfPesan").textContent = pesan;
+  $("#konfOk").textContent = ok;
+
+  const baris = detail
+    .slice(0, maks)
+    .map(([a, b]) => `<p><span>${esc(a)}</span>${b != null ? `<b>${esc(b)}</b>` : ""}</p>`);
+
+  if (detail.length > maks)
+    baris.push(`<p class="lebih"><span>+${detail.length - maks} lainnya</span></p>`);
+
+  $("#konfDetail").innerHTML = baris.join("");
+  $("#konfDetail").hidden = !detail.length;
+
+  m.classList.add("on");
+
+  /* Tindakan berbahaya: fokus awal di Batal supaya Enter tidak langsung menghapus */
+  (bahaya ? $("#konfBatal") : $("#konfOk")).focus();
+
+  return new Promise((selesai) => {
+    const pantau = new MutationObserver(() => {
+      if (!m.classList.contains("on")) akhiri(false);
+    });
+
+    function akhiri(hasil) {
+      if (!tutupKonf) return;
+
+      tutupKonf = null;
+      pantau.disconnect();
+      m.classList.remove("on");
+
+      if (asal && asal.isConnected && asal.focus) asal.focus();
+
+      selesai(hasil);
+    }
+
+    tutupKonf = akhiri;
+    pantau.observe(m, { attributes: true, attributeFilter: ["class"] });
+  });
+}
+
+$("#konfOk").onclick = () => tutupKonf && tutupKonf(true);
+$("#konfBatal").onclick = () => tutupKonf && tutupKonf(false);
+
 /* ===== Data menu awal ===== */
 
 function menuAwal() {
@@ -447,6 +514,8 @@ document.querySelectorAll("#cats button").forEach(
         .querySelectorAll("#cats button")
         .forEach((x) => x.classList.toggle("on", x === b));
 
+      b.scrollIntoView({ block: "nearest", inline: "nearest" });
+
       renderMenu();
     }),
 );
@@ -530,12 +599,60 @@ function renderMenu() {
     const v = kat === "top" ? (m.panas ? "panas" : "dingin") : kat;
 
     if (btn)
-      h += `<article class="mi${m.habis ? " habis" : ""}"><div class="media">${foto(m, "ph", v)}${m.habis ? '<span class="tag">Habis</span>' : ""}</div><div class="mi-body"><b>${esc(m.nama)}</b><div class="acts">${btn}</div></div></article>`;
+      h += `<article class="mi${m.habis ? " habis" : ""}" data-id="${m.id}"><div class="media">${foto(m, "ph", v)}${m.habis ? '<span class="tag">Habis</span>' : ""}</div><div class="mi-body"><b>${esc(m.nama)}</b><div class="acts">${btn}</div></div></article>`;
   });
+
+  hitungKategori();
 
   $("#menuGrid").innerHTML =
     h ||
     `<div class="empty">${ICON.cari}<b>${kat === "top" ? "Belum ada penjualan" : "Menu tidak ditemukan"}</b>${kat === "top" ? "Menu terlaris akan muncul di sini." : "Coba kata kunci lain."}</div>`;
+
+  tandaiMenu();
+}
+
+/* Jumlah item per tab kategori (ditampilkan sebagai angka di tab) */
+function hitungKategori() {
+  const n = {
+    top: Object.keys(jualPerMenu()).filter((id) => menu.some((m) => m.id === id)).length,
+    panas: menu.filter((m) => m.kat === "minuman" && m.panas > 0).length,
+    dingin: menu.filter((m) => m.kat === "minuman" && m.dingin > 0).length,
+    makanan: menu.filter((m) => m.kat === "makanan").length,
+  };
+
+  n.top = Math.min(n.top, 12);
+
+  document
+    .querySelectorAll("#cats button")
+    .forEach((b) => (b.dataset.n = n[b.dataset.k] ?? ""));
+}
+
+/* Tandai kartu menu yang sudah ada di pesanan: garis + badge jumlah */
+function tandaiMenu() {
+  const q = {};
+
+  cart.forEach((c) => {
+    const id = c.key.split("|")[0];
+    q[id] = (q[id] || 0) + c.qty;
+  });
+
+  document.querySelectorAll("#menuGrid .mi").forEach((el) => {
+    const n = q[el.dataset.id] || 0;
+    let b = el.querySelector(".qty-badge");
+
+    el.classList.toggle("dipesan", n > 0);
+
+    if (!n) return b && b.remove();
+
+    if (!b) {
+      b = document.createElement("span");
+      b.className = "qty-badge";
+      el.querySelector(".media").appendChild(b);
+    }
+
+    b.textContent = n;
+    b.setAttribute("aria-label", n + " di pesanan");
+  });
 }
 
 function tambah(id, v) {
@@ -677,6 +794,7 @@ function renderCart() {
   $("#barT").textContent = rp(t);
   $("#bar").classList.toggle("kosong", !cart.length);
 
+  tandaiMenu();
   renderBayar();
 }
 
@@ -711,6 +829,7 @@ function renderBayar() {
   }
 
   $("#btnBayar").disabled = !(t > 0 && bayar >= t);
+  $("#btnBayar").innerHTML = "Bayar" + (t ? `<span>${rp(t)}</span>` : "");
 }
 
 function setBayar(n, isiInput) {
@@ -748,10 +867,22 @@ $("#qk").onclick = (e) => {
   setBayar(b.dataset.n === "pas" ? totalCart() : +b.dataset.n, true);
 };
 
-$("#kosong").onclick = () => {
+$("#kosong").onclick = async () => {
   if (!cart.length) return toast("Keranjang sudah kosong");
 
-  if (confirm("Kosongkan semua pesanan?")) resetKasir();
+  const ya = await konfirmasi({
+    judul: "Kosongkan pesanan?",
+    pesan: "Semua item, catatan, dan diskon di pesanan ini akan dihapus.",
+    detail: cart
+      .map((c) => [c.qty + "× " + c.nama, rp(c.harga * c.qty)]),
+    ok: "Kosongkan",
+    bahaya: true,
+  });
+
+  if (ya) {
+    resetKasir();
+    toast("Pesanan dikosongkan");
+  }
 };
 
 function resetKasir() {
@@ -845,12 +976,21 @@ $("#lihatTahan").onclick = () => {
 
 $("#tTutup").onclick = () => $("#modalTahan").classList.remove("on");
 
-function bukaTahan(id) {
+async function bukaTahan(id) {
   const h = ditahan.find((x) => x.id === id);
 
   if (!h) return;
 
-  if (cart.length && !confirm("Pesanan saat ini akan diganti. Lanjutkan?"))
+  if (
+    cart.length &&
+    !(await konfirmasi({
+      judul: "Ganti pesanan saat ini?",
+      pesan:
+        "Pesanan yang sedang dibuka akan diganti dengan pesanan yang ditahan. Tahan dulu pesanan ini bila masih diperlukan.",
+      detail: [["Pesanan saat ini", jmlItem() + " item · " + rp(totalCart())]],
+      ok: "Ganti pesanan",
+    }))
+  )
     return;
 
   cart = h.cart;
@@ -870,8 +1010,20 @@ function bukaTahan(id) {
   $("#modalTahan").classList.remove("on");
 }
 
-function hapusTahan(id) {
-  if (!confirm("Hapus pesanan yang ditahan ini?")) return;
+async function hapusTahan(id) {
+  const h = ditahan.find((x) => x.id === id);
+
+  if (!h) return;
+
+  const ya = await konfirmasi({
+    judul: "Hapus pesanan ditahan?",
+    pesan: (h.catatan ? `Pesanan "${h.catatan}"` : "Pesanan ini") + " akan dihapus dan tidak bisa dibuka lagi.",
+    detail: h.cart.map((c) => [c.qty + "× " + c.nama, rp(c.harga * c.qty)]),
+    ok: "Hapus",
+    bahaya: true,
+  });
+
+  if (!ya) return;
 
   ditahan = ditahan.filter((x) => x.id !== id);
 
@@ -1327,12 +1479,26 @@ function lihat(id) {
   if (t) tampilStruk(t, false);
 }
 
-function batal(id) {
+async function batal(id) {
   const t = trx.find((x) => x.id === id);
 
   if (!t) return;
 
-  if (confirm(`Batalkan transaksi #${t.no} senilai ${rp(t.total)}?`)) {
+  const d = new Date(t.tanggal);
+
+  const ya = await konfirmasi({
+    judul: `Hapus transaksi #${pad(t.no).padStart(3, "0")}?`,
+    pesan: "Transaksi akan dihapus dari laporan dan tidak bisa dikembalikan.",
+    detail: [
+      ["Waktu", tglIndo(d) + " · " + jam(d)],
+      ["Metode", t.metode || "Tunai"],
+      ["Total", rp(t.total)],
+    ],
+    ok: "Hapus transaksi",
+    bahaya: true,
+  });
+
+  if (ya) {
     trx = trx.filter((x) => x.id !== id);
 
     simpanTrx();
@@ -1578,10 +1744,20 @@ $("#fSimpan").onclick = () => {
   toast("Menu disimpan");
 };
 
-function hapusMenu(id) {
+async function hapusMenu(id) {
   const m = menu.find((x) => x.id === id);
 
-  if (m && confirm(`Hapus menu "${m.nama}"?`)) {
+  if (!m) return;
+
+  const ya = await konfirmasi({
+    judul: `Hapus "${m.nama}"?`,
+    pesan:
+      "Menu ini hilang dari kasir dan dari pesanan yang sedang dibuka. Riwayat transaksi tetap aman.",
+    ok: "Hapus menu",
+    bahaya: true,
+  });
+
+  if (ya) {
     menu = menu.filter((x) => x.id !== id);
     cart = cart.filter((c) => !c.key.startsWith(id + "|"));
 
@@ -1594,11 +1770,19 @@ function hapusMenu(id) {
   }
 }
 
-$("#resetMenu").onclick = () => {
+$("#resetMenu").onclick = async () => {
   if (
-    confirm(
-      "Kembalikan semua menu ke daftar awal? Perubahan menu akan hilang (riwayat transaksi tetap aman).",
-    )
+    await konfirmasi({
+      judul: "Kembalikan menu ke daftar awal?",
+      pesan:
+        "Semua menu tambahan, perubahan harga, dan foto sendiri akan hilang. Riwayat transaksi tetap aman.",
+      detail: [
+        ["Menu sekarang", menu.length + " item"],
+        ["Menu awal", menuAwal().length + " item"],
+      ],
+      ok: "Kembalikan",
+      bahaya: true,
+    })
   ) {
     menu = menuAwal();
     cart = [];
@@ -1759,8 +1943,20 @@ $("#kSimpan").onclick = () => {
   toast("Pengeluaran dicatat");
 };
 
-function hapusKeluar(id) {
-  if (confirm("Hapus catatan pengeluaran ini?")) {
+async function hapusKeluar(id) {
+  const k = keluar.find((x) => x.id === id);
+
+  if (!k) return;
+
+  const ya = await konfirmasi({
+    judul: "Hapus pengeluaran?",
+    pesan: "Catatan ini dihapus dan laba bersih akan dihitung ulang.",
+    detail: [[k.ket, rp(k.jumlah)]],
+    ok: "Hapus",
+    bahaya: true,
+  });
+
+  if (ya) {
     keluar = keluar.filter((x) => x.id !== id);
 
     simpanKeluar();
@@ -1900,7 +2096,7 @@ $("#fileRestore").onchange = (e) => {
 
   const r = new FileReader();
 
-  r.onload = () => {
+  r.onload = async () => {
     try {
       const d = JSON.parse(r.result);
 
@@ -1912,9 +2108,26 @@ $("#fileRestore").onchange = (e) => {
         throw 0;
 
       if (
-        !confirm(
-          `Pulihkan ${d.trx.length} transaksi dan ${d.menu.length} menu? Data saat ini akan diganti.`,
-        )
+        !(await konfirmasi({
+          judul: "Pulihkan dari cadangan?",
+          pesan:
+            "Data di perangkat ini" +
+            (window.cloudSiap ? " dan di cloud" : "") +
+            " akan diganti dengan isi file cadangan.",
+          detail: [
+            ["Transaksi", d.trx.length + " (sekarang " + trx.length + ")"],
+            ["Menu", d.menu.length + " (sekarang " + menu.length + ")"],
+            [
+              "Pengeluaran",
+              (Array.isArray(d.keluar) ? d.keluar.length : 0) +
+                " (sekarang " +
+                keluar.length +
+                ")",
+            ],
+          ],
+          ok: "Pulihkan",
+          bahaya: true,
+        }))
       )
         return;
 
@@ -2147,7 +2360,9 @@ document.querySelectorAll(".modal").forEach((m) =>
 document.addEventListener("keydown", (e) => {
   const aktif = document.activeElement ? document.activeElement.tagName : "";
 
-  if (e.key === "Escape") {
+  if (e.key === "Escape" && tutupKonf) {
+    tutupKonf(false);
+  } else if (e.key === "Escape") {
     document
       .querySelectorAll(".modal.on")
       .forEach((m) => m.id !== "login" && m.classList.remove("on"));
